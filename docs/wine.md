@@ -9,8 +9,9 @@ from the linked reports, the rest from downloading and inspecting the archives.
 Run `tools/install-wine.sh`. It verifies both archives under "Runner-up" and unpacks them to `.wine-app/` (972 MB):
 
 - `wswine.bundle/`: the engine. `Frameworks/`: the libraries it lacks, from the wrapper template.
-- `bin/wine`, `bin/wineserver`: written by the script. They set `DYLD_FALLBACK_LIBRARY_PATH` to `Frameworks/` and
-  start the engine. Always use these: started directly, the engine reports that it cannot find FreeType.
+- `bin/wine`, `bin/wineserver`: written by the script. They set `DYLD_FALLBACK_LIBRARY_PATH` to `Frameworks/`,
+  disable `winemenubuilder.exe` and start the engine. Always use these: started directly, the engine reports that it
+  cannot find FreeType and writes outside the project.
 
 All **observed** on macOS 27.2.1 (26B131), Apple M1, started from a shell:
 
@@ -25,8 +26,12 @@ All **observed** on macOS 27.2.1 (26B131), Apple M1, started from a shell:
 - The 11.0_1 log shows only `virtual_setup_exception nested exception on signal stack`. That the cause is bug 60034 is
   **inferred**: it stops in the round the bug names, and the build with the workaround passes. So 27.2.1 apparently does not fix it.
 - Not tested: GnuTLS, sound, graphics, and any program from the disc.
-- The throwaway prefixes were outside the project's `.wine/`, which does not exist yet. They were created with
-  `WINEDLLOVERRIDES=winemenubuilder.exe=d`, which keeps Wine from adding menu entries and file associations to macOS.
+- The throwaway prefixes were outside the project's `.wine/`, which does not exist yet. The
+  prefixes in the table were created with `WINEDLLOVERRIDES=winemenubuilder.exe=d`.
+- Without that setting, creating a prefix writes menu entries and file associations to `~/.local/share`, outside the
+  project. The wrappers therefore always add it to whatever the caller set. **Observed**: a new prefix made through
+  `bin/wine` with the variable unset left a timestamped listing of the affected folders unchanged, while the engine
+  started directly wrote 24 files (redirected to a scratch folder with `XDG_DATA_HOME` and `XDG_CONFIG_HOME`).
 
 To repeat the test: the program is in comment 11 of [bug 60034](https://bugs.winehq.org/show_bug.cgi?id=60034). There is
 no MinGW here, so it was built with Homebrew's LLVM: `clang --target=i686-pc-windows-msvc -O0 -ffreestanding

@@ -30,13 +30,15 @@ tar -xJf "$partial/archive" -C "$partial/template"
 mv "$partial/template/Template-1.0.31.app/Contents/Frameworks" "$partial/Frameworks"
 rm -rf "${partial:?}/template" "${partial:?}/archive"
 
-# macOS drops DYLD_* when a system shell starts, so the wrappers set it right before Wine
+# macOS drops DYLD_* when a system shell starts, so the wrappers set it right before Wine.
+# winemenubuilder writes menu entries and file associations to ~/.local/share, so they always disable it.
 mkdir "$partial/bin"
 for p in wine wineserver; do
   cat > "$partial/bin/$p" <<EOF
 #!/bin/sh
 d=\$(cd "\$(dirname "\$0")/.." && pwd)
 export DYLD_FALLBACK_LIBRARY_PATH="\$d/Frameworks:/usr/lib"
+export WINEDLLOVERRIDES="\${WINEDLLOVERRIDES:+\$WINEDLLOVERRIDES;}winemenubuilder.exe=d"
 exec "\$d/wswine.bundle/bin/$p" "\$@"
 EOF
   chmod +x "$partial/bin/$p"
