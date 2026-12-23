@@ -24,7 +24,8 @@ code: the CPU stays in 32-bit mode ([bug 60034](https://bugs.winehq.org/show_bug
 [bug 60494](https://bugs.winehq.org/show_bug.cgi?id=60494)).
 
 - Reported triggers: code rewritten in a page that already ran, and Direct3D setup over OpenGL. One game failed
-  27 of 86 launches on 11.0_1 ([report](https://github.com/Gcenx/macOS_Wine_builds/issues/172)).
+  27 of 86 launches on 11.0_1, measured on an M4 with macOS 26.6.2, not 27
+  ([report](https://github.com/Gcenx/macOS_Wine_builds/issues/172)).
 - Wine closed it as a Rosetta bug, "I believe it's fixed in recent versions". It was still reported on macOS 27.0.1
   with Wine 11.18. Whether 27.2.1 fixes it is **unknown**.
 - CrossOver has a workaround. Gcenx removed it from 11.0_1 onwards at upstream's request
@@ -33,7 +34,7 @@ code: the CPU stays in 32-bit mode ([bug 60034](https://bugs.winehq.org/show_bug
   and 11.23, and present in Sikarugir 10.0_8, 11.0_2 and CX24.0.7_7. A newer Gcenx build is therefore no cure.
 
 Test this straight after installing: bug 60034 has a 20-line C program (comment of 2026-10-04) that rewrites and reruns
-code in one page. Its author reports that affected builds die in the second round. If it fails, or the app crashes with
+code in one page. Its author reports, from macOS 26.6.2, that affected builds die in the second round. If it fails, or the app crashes with
 a fault inside `wow64cpu`, use the runner-up.
 
 ## Runner-up
@@ -62,7 +63,7 @@ All are free and need no root. "WoW64" means 32-bit programs run without 32-bit 
 
 | Source | Version | 32-bit | Signing | Checksum | Maintenance |
 |---|---|---|---|---|---|
-| [WineHQ packages](https://dl.winehq.org/wine-builds/macosx/download.html) | 5.0 and 5.7 (2020) | Inferred: unusable, too old for this route | Not checked | Not checked | macOS packages stopped at 5.7 |
+| [WineHQ packages](https://dl.winehq.org/wine-builds/macosx/download.html) | 5.0 and 5.7 (2020) | Inferred: unusable, too old for this route | 5.0 `.pkg`: Developer ID, certificate expired | SHA-256 | macOS packages stopped at 5.7 |
 | [Gcenx](https://github.com/Gcenx/macOS_Wine_builds) stable | 11.0_1, 2026-04-16 | WoW64 | App unsigned, binaries ad hoc | SHA-256 | Active, one volunteer |
 | Gcenx devel | 11.23, 2026-12-04 | WoW64 | Same | SHA-256 | About every two weeks |
 | [Sikarugir engines](https://github.com/Sikarugir-App/Engines) | 10.0_8, 11.0_2, CX24.0.7_7 | WoW64 with workaround | Binaries ad hoc | SHA-256 | Active, same volunteer |
@@ -70,7 +71,12 @@ All are free and need no root. "WoW64" means 32-bit programs run without 32-bit 
 
 - 32-bit support is **observed** for Gcenx and Sikarugir: x86_64 Mac binaries beside an `i386-windows` folder of about
   800 files. The main `wine` binary and `ntdll.so` were checked for signing with `codesign`.
-- None of the builds inspected has a Developer ID signature, so none can be notarised. Homebrew disabled its casks on
+- WineHQ's page lists a SHA-256 for every package. The one for `winehq-stable-5.0.pkg` is
+  `de2b23342edfa29a1518d8940992e855d30b3416084964311f184c9fdfb146a5`, and the download matched. `pkgutil
+  --check-signature` (not installed) reports a Developer ID Installer signature by Software Freedom Conservancy, "signed
+  by a certificate that has since expired". Notarisation is **unknown**: `pkgutil` mentions none, and `stapler validate`
+  exited with 66 without a verdict. The 5.7 packages' signatures were not checked.
+- None of the Gcenx and Sikarugir builds inspected has a Developer ID signature, so none can be notarised. Homebrew disabled its casks on
   2026-09-01 for this reason, and the maintainer has
   [no paid certificate](https://github.com/Gcenx/macOS_Wine_builds/issues/168). Whether Gatekeeper blocks a
   `curl` download started from a shell is **unknown** until issue 2 runs it.
