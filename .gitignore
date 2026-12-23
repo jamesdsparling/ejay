@@ -1,0 +1,11 @@
+# The disc and anything extracted from it are copyrighted: never commit them
+*.iso
+*.bin
+/.wine/
+/build/
+.DS_Store
+/.re/
+/.worktrees/
+/.team/
+/.review/
+/linked/
