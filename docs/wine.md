@@ -1,9 +1,39 @@
 # Wine build
 
-Chosen 2026-12-23 for macOS 27.2.1 on Apple Silicon (issue 1). Issue 2 installs it. **No build was run for this
-choice**: claims about running come from the linked reports, the rest from downloading and inspecting the archives.
+**Installed: Sikarugir engine 10.0_8** (issue 2, 2026-12-23). The first choice, Gcenx 11.0_1, failed the 32-bit crash
+test below. The comparison in the later sections is from issue 1, which ran no build: its claims about running come
+from the linked reports, the rest from downloading and inspecting the archives.
 
-## Choice
+## Installed build
+
+Run `tools/install-wine.sh`. It verifies both archives under "Runner-up" and unpacks them to `.wine-app/` (972 MB):
+
+- `wswine.bundle/`: the engine. `Frameworks/`: the libraries it lacks, from the wrapper template.
+- `bin/wine`, `bin/wineserver`: written by the script. They set `DYLD_FALLBACK_LIBRARY_PATH` to `Frameworks/` and
+  start the engine. Always use these: started directly, the engine reports that it cannot find FreeType.
+
+All **observed** on macOS 27.2.1 (26B131), Apple M1, started from a shell:
+
+| Test | Gcenx 11.0_1 | Sikarugir 10.0_8 |
+|---|---|---|
+| Archive SHA-256 | matched | both matched |
+| `wine --version` | `wine-11.0` | `wine-10.0 (Sikarugir)` |
+| Blocked by macOS | no | no |
+| `wine wineboot -i` in a new throwaway prefix | exit 0 | exit 0 |
+| Bug 60034 test, 32-bit | **failed 12 of 12**: stops after `0 ok`, exit 1 | **passed 40 of 40** (30 through `bin/wine`) |
+
+- The 11.0_1 log shows only `virtual_setup_exception nested exception on signal stack`. That the cause is bug 60034 is
+  **inferred**: it stops in the round the bug names, and the build with the workaround passes. So 27.2.1 apparently does not fix it.
+- Not tested: GnuTLS, sound, graphics, and any program from the disc.
+- The throwaway prefixes were outside the project's `.wine/`, which does not exist yet. They were created with
+  `WINEDLLOVERRIDES=winemenubuilder.exe=d`, which keeps Wine from adding menu entries and file associations to macOS.
+
+To repeat the test: the program is in comment 11 of [bug 60034](https://bugs.winehq.org/show_bug.cgi?id=60034). There is
+no MinGW here, so it was built with Homebrew's LLVM: `clang --target=i686-pc-windows-msvc -O0 -ffreestanding
+-fno-stack-protector`, own declarations instead of the headers, import libraries from `llvm-dlltool -k`, and
+`lld-link /entry:start /safeseh:no`. The only change to its logic is `fflush` after each `printf` in place of `setvbuf`.
+
+## First choice, rejected after testing
 
 **Gcenx `wine-stable` 11.0_1**, the unmodified Wine 11.0 stable release.
 
@@ -11,10 +41,9 @@ choice**: claims about running come from the linked reports, the rest from downl
 - SHA-256: `b50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388`, 185,303,032 bytes. GitHub's release
   data and [Homebrew's cask](https://formulae.brew.sh/api/cask/wine-stable.json) publish the same value, and the
   download matched it.
-- Unpacks to `Wine Stable.app` (682 MB). Put that in `.wine-app/` and run
-  `.wine-app/Wine Stable.app/Contents/Resources/wine/bin/wine` from a shell.
+- Unpacks to `Wine Stable.app` (682 MB), with Wine at `Contents/Resources/wine/bin/wine`.
 
-Why: it is free, needs no root, brings its own libraries (FreeType, GnuTLS, Mono, Gecko), and is the stable branch,
+Why it came first: it is free, needs no root, brings its own libraries (FreeType, GnuTLS, Mono, Gecko), and is the stable branch,
 so there is less change to chase than in the two-weekly 11.x builds. Its known weakness is next.
 
 ## Main risk: random crashes in 32-bit programs
@@ -27,17 +56,16 @@ code: the CPU stays in 32-bit mode ([bug 60034](https://bugs.winehq.org/show_bug
   27 of 86 launches on 11.0_1, measured on an M4 with macOS 26.6.2, not 27
   ([report](https://github.com/Gcenx/macOS_Wine_builds/issues/172)).
 - Wine closed it as a Rosetta bug, "I believe it's fixed in recent versions". It was still reported on macOS 27.0.1
-  with Wine 11.18. Whether 27.2.1 fixes it is **unknown**.
+  with Wine 11.18, and 27.2.1 apparently does not fix it (see the test above).
 - CrossOver has a workaround. Gcenx removed it from 11.0_1 onwards at upstream's request
   ([statement](https://github.com/Gcenx/macOS_Wine_builds/issues/160)) and deleted the older builds.
 - **Observed** in `x86_64-windows/wow64cpu.dll`: the workaround's `VirtualApple` check is absent from Gcenx 11.0_1
   and 11.23, and present in Sikarugir 10.0_8, 11.0_2 and CX24.0.7_7. A newer Gcenx build is therefore no cure.
 
-Test this straight after installing: bug 60034 has a 20-line C program (comment of 2026-10-04) that rewrites and reruns
-code in one page. Its author reports, from macOS 26.6.2, that affected builds die in the second round. If it fails, or the app crashes with
-a fault inside `wow64cpu`, use the runner-up.
+The test is a 20-line C program in bug 60034 (comment of 2026-10-04) that rewrites and reruns code in one page. Its
+author reports, from macOS 26.6.2, that affected builds die in the second round.
 
-## Runner-up
+## Runner-up, now installed
 
 **Sikarugir engine 10.0_8**: Wine 10.0 with the workaround.
 
@@ -46,8 +74,8 @@ a fault inside `wow64cpu`, use the runner-up.
 - Unpacks to `wswine.bundle/`, with `bin/wine` inside. It carries no FreeType or GnuTLS. Those are in
   `Contents/Frameworks` of the project's wrapper template:
   <https://github.com/Sikarugir-App/Template/releases/download/v1.0/Template-1.0.31.tar.xz>, SHA-256
-  `39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5` (matched). Inferred: pointing
-  `DYLD_FALLBACK_LIBRARY_PATH` at that folder is enough.
+  `39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5` (matched). Pointing
+  `DYLD_FALLBACK_LIBRARY_PATH` at that folder makes Wine find FreeType (observed).
 - Second because the maintainer says the engines
   ["where never designed to run outside of its own infrastructure"](https://github.com/Sikarugir-App/Sikarugir/issues/295).
   In that same report 10.0_8 did run on its own on macOS 27.0.1, while 11.0_1 started nothing.
@@ -78,8 +106,8 @@ All are free and need no root. "WoW64" means 32-bit programs run without 32-bit 
   exited with 66 without a verdict. The 5.7 packages' signatures were not checked.
 - None of the Gcenx and Sikarugir builds inspected has a Developer ID signature, so none can be notarised. Homebrew disabled its casks on
   2026-09-01 for this reason, and the maintainer has
-  [no paid certificate](https://github.com/Gcenx/macOS_Wine_builds/issues/168). Whether Gatekeeper blocks a
-  `curl` download started from a shell is **unknown** until issue 2 runs it.
+  [no paid certificate](https://github.com/Gcenx/macOS_Wine_builds/issues/168). Neither
+  build was blocked when downloaded with `curl` and started from a shell (observed, issue 2).
 - On 27.2.1, opening a program through the Wine app in Finder is
   [killed after a second](https://github.com/Gcenx/macOS_Wine_builds/issues/178). Starting `bin/wine` from a shell
   works in that report, so the launcher must do that and stay running.
