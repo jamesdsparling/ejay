@@ -2,6 +2,7 @@
 *.iso
 *.bin
 /.wine/
+/.wine-app/
 /build/
 .DS_Store
 /.re/
