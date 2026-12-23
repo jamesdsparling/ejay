@@ -4,7 +4,6 @@
 set -eu
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 if pgrep -f 'eJay.d_ejay4\.exe' >/dev/null; then echo "Dance eJay 4 is already running" >&2; exit 1; fi
-trap 'hdiutil detach -quiet "$main/.wine/cdrom" || true' EXIT
 "$(dirname "$0")/wine-setup.sh"
 export WINEPREFIX="$main/.wine"
 export WINEDEBUG="${WINEDEBUG:--all}"
