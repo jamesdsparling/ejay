@@ -70,8 +70,8 @@ Mac's own name.
 ## Not tested or left out (issue 8)
 
 - Sound was not captured, and the panels above were only opened, not used.
-- The app's own close button. Closing was tested with a normal close request (`taskkill` without `/f`): the app and
-  Wine both ended.
+- The app's own close button. Closing was tested with a normal close request (`taskkill` without `/f`, run on the app's
+  own desktop: `wine explorer /desktop=ejay,800x600 taskkill /im d_ejay4.exe`): the app and Wine both ended.
 - The speech installers `spchapi.exe` and `msttsl.exe` were not run, so expect the voice generator not to speak.
 - The web functions, which may need Gecko.
 
