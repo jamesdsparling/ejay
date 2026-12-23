@@ -12,7 +12,7 @@ reached is listed at the end.
 | Open a song | works, **observed** | `START.MIX` and 8 of the 11 other demo songs opened through Load Mix |
 | Play a song | works, **observed** as far as Wine's sound output | `START.MIX` (37 s) and 7 demo songs (20 s each) recorded, see below |
 | Sound from the speakers | works, **reported by James** 2026-12-23 | he hears the music when he runs the app |
-| Whole window visible | yes, **reported by James** 2026-12-23 | the macOS window is also the full 800x600, just below the menu bar |
+| Bottom button row visible | yes, **reported by James** 2026-12-23 | he sees GROOVE, "..." and WAVE; dev-1 **observed** the full 800x600 macOS window |
 | Export to WAV | works, **observed** | 7 demo songs, twice each, see below |
 | Save and reopen | works, **observed** | see below |
 | Place samples | **not tested**, James's decision | |
@@ -24,9 +24,11 @@ The recordings are of what the app hands to Wine's sound output (48 kHz stereo),
 - All eight contain sound. While they played, buffers arrived at most 25 ms apart and never ran late.
 - There is no silent gap with an abrupt edge, which is what a dropout would look like. Two songs have a few natural-looking
   pauses of 3 to 9 ms.
-- `Camper 2001` goes up to 3.5 dB over full scale, so its loudest peaks may clip. The others stay below or within 0.1 dB of it.
-- The app also plays the song while exporting. During one of the 14 exports (`Moon is bleeding`) that playback was
-  late once: a 54 ms pause. The exported file has no matching gap.
+- `Camper 2001` goes up to 3.5 dB over full scale, so its loudest peaks may clip. `START.MIX` goes 0.2 dB
+  over. The other six stay below full scale.
+- During an export the app keeps a sound output stream open but sends only silence. In one of the 14 exports
+  (`Moon is bleeding`, the second) that silent stream was late once, with a 54 ms pause. The exported file has no
+  matching gap.
 
 ## WAV export
 
