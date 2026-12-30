@@ -6,7 +6,6 @@ To start over, close the app and delete `.wine/`; anything saved inside the app 
 
 **Observed** 2026-12-23 with Sikarugir Wine 10.0_8 on macOS 27.2.1 (26B131), Apple M1: from a deleted prefix, the one
 command reached the main window with `START.MIX` loaded.
-Screenshot: `.re/screenshots/issue3-main-window.png` (main checkout only).
 
 ## What the setup does
 
@@ -36,7 +35,7 @@ D: drive. Each mode was started 13 times, with one side button clicked per start
 | Song position moves after Play | not run | yes |
 
 - The captures of the two modes were identical except for moving parts: a running step light, a tooltip and the
-  animator picture. Sheets of the first 12: `.re/screenshots/issue3-panels-with-disc.png` and `-without-disc.png`.
+  animator picture.
 - So the normal start has no CD drive. Nothing was patched.
 - **Unknown**: whether a function that was not used, such as export, asks for the CD. The disc's FAQ says the app checks
   for it at start; this copy does not. Its readme calls it a server installation version, which may be why (**inferred**).

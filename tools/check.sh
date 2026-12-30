@@ -5,4 +5,4 @@ cd "$(git rev-parse --show-toplevel)"
 for f in tools/*.sh; do sh -n "$f"; done
 bad=$(git ls-files | grep -Ei '\.(iso|bin|exe|dll|ocx|pxd|mix|hlp|ejv|hyp|skn|abo|raw)$' || true)
 [ -z "$bad" ] || { echo "original disc content must not be committed:" >&2; echo "$bad" >&2; exit 1; }
-team lint
+if [ -f .claude/team.conf ]; then team lint; fi

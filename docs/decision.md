@@ -9,9 +9,8 @@ Decided 2026-12-23 under the rule in issue 7: if the core features work under Wi
 
 From the tests in `docs/wine-results.md`:
 
-- Start, opening and playing songs, saving and reopening, and export to WAV work (**observed**). James reported that
-  he hears the music and sees the bottom button row.
-- **Placing samples was not tested.** James said he is satisfied with the app and wants no extensive testing. So the
+- Start, opening and playing songs, saving and reopening, and export to WAV work (**observed**). The maintainer reported hearing the music and seeing the bottom button row.
+- **Placing samples was not tested.** The maintainer was satisfied with the app without it. So the
   rule is applied to the core features that were tested, and none of them failed.
 - No follow-up fix issues were filed, because nothing tested failed. Features outside the core list are mostly
   untested; `docs/wine-results.md` lists them.
